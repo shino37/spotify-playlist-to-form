@@ -20,14 +20,14 @@ type Playlist = {
   };
 }
 
-export type formatedTrack = {
+type formatedTrack = {
   index: number;
   name: string;
   artists: string;
   addedBy: string | undefined;
 }
 
-export function requiredEnv(name: string): string {
+function requiredEnv(name: string): string {
   const v = process.env[name];
   if (!v) throw new Error(`Missing env: ${name}`);
   return v;
@@ -61,7 +61,7 @@ const formatedTracks: formatedTrack[] = playlist?.tracks?.items.map(
 );
 
 const title = `${playlist?.name}アワード`;
-const description = "レギュレーション\n - 1位から5位まで5曲投票する。\n - 同じ曲に複数回投票はできない。\n - 各順位ごとに点数を設定し、その合計点でランキングを作成する。\n - 自分が追加した曲には投票できない。";
+const description = "レギュレーション\n - 1位から10位まで10曲投票する。\n - 同じ曲に複数回投票はできない。\n - 各順位ごとに点数を設定し、その合計点でランキングを作成する。\n - 自分が追加した曲には投票できない。";
 
 createForms(
   title,

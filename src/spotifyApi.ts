@@ -1,10 +1,15 @@
 import "dotenv/config";
-import { requiredEnv } from "./main.js";
 
 type TokenCache = {
   accessToken: string;
   expiresAtMs: number; // epoch ms
 };
+
+function requiredEnv(name: string): string {
+  const v = process.env[name];
+  if (!v) throw new Error(`Missing env: ${name}`);
+  return v;
+}
 
 let cache: TokenCache | null = null;
 

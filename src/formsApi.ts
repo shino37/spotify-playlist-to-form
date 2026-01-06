@@ -1,13 +1,26 @@
 import process from "node:process";
 import { authenticate } from "@google-cloud/local-auth";
 import "dotenv/config";
-import { requiredEnv, type formatedTrack } from "./main.js";
+
+type formatedTrack = {
+  index: number;
+  name: string;
+  artists: string;
+  addedBy: string | undefined;
+}
 
 const SCOPES = [
   "https://www.googleapis.com/auth/forms.body", // フォーム作成・編集
 ];
 
+function requiredEnv(name: string): string {
+  const v = process.env[name];
+  if (!v) throw new Error(`Missing env: ${name}`);
+  return v;
+}
+
 const credentialsPath = requiredEnv("CREDENTIALS_PATH");
+const votes = 10;
 
 export async function createForms(title: string, description: string, tracks: formatedTrack[]) {
   // 1回目実行時：ブラウザが開いて Google ログイン→許可
@@ -44,7 +57,7 @@ export async function createForms(title: string, description: string, tracks: fo
       }
     });
 
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < votes; i++) {
       const updateItemRes = await auth.request({
         url: `https://forms.googleapis.com/v1/forms/${(createRes.data as any).formId}:batchUpdate`,
         method: 'POST',
@@ -53,7 +66,7 @@ export async function createForms(title: string, description: string, tracks: fo
             {
               createItem: {
                 item: {
-                  title: `${i + 1}位（${5 - i}点）`,
+                  title: `${i + 1}位（${votes - i}点）`,
                   questionItem: {
                     question: {
                       required: true,
