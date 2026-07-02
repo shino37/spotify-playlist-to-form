@@ -1,6 +1,8 @@
 import { getPlaylist, getUser } from "./spotifyApi.js";
 import { createForms } from "./formsApi.js";
 
+const lintFailureForCiVerification = true;
+
 type Track = {
   name: string;
   artists: {
