@@ -20,7 +20,7 @@ type Playlist = {
   };
 }
 
-type formatedTrack = {
+export type FormattedTrack = {
   index: number;
   name: string;
   artists: string;
@@ -33,39 +33,51 @@ function requiredEnv(name: string): string {
   return v;
 }
 
-const playlistId = requiredEnv("PLAYLIST_ID");
-
-const playlist: Playlist = await getPlaylist(playlistId);
-const userIds = Array.from(
-  new Set(
-    playlist?.tracks?.items
+export function getUserIds(items: Items[]): string[] {
+  return Array.from(
+    new Set(
+      items
       .map(item => item.added_by.id)
       .filter((id): id is string => Boolean(id))
-  )
-); 
-const users: Record<string, string> = {};
-for (const userId of userIds) {
-  const user = await getUser(userId).catch(console.error);
-  if (user) users[userId] = user.display_name;
+    ),
+  );
 }
 
-const formatedTracks: formatedTrack[] = playlist?.tracks?.items.map(
-  (item, i) => ({
+export function formatTracks(
+  items: Items[],
+  users: Record<string, string>,
+): FormattedTrack[] {
+  return items.map((item, i) => ({
     index: i + 1,
     name: item.track.name,
     artists: item.track.artists.length > 1
-              ? `${item.track.artists[0]?.name} et al.`
-              : item.track.artists[0]?.name || "Unknown Artist",
-    addedBy: users[item.added_by.id]
-  })
-);
+      ? `${item.track.artists[0]?.name} et al.`
+      : item.track.artists[0]?.name || "Unknown Artist",
+    addedBy: users[item.added_by.id],
+  }));
+}
 
-const title = `${playlist?.name}アワード`;
-const description = "レギュレーション\n - 1位から10位まで10曲投票する。\n - 同じ曲に複数回投票はできない。\n - 各順位ごとに点数を設定し、その合計点でランキングを作成する。\n - 自分が追加した曲には投票できない。";
+export async function main(): Promise<void> {
+  const playlistId = requiredEnv("PLAYLIST_ID");
+  const playlist: Playlist = await getPlaylist(playlistId);
+  const users: Record<string, string> = {};
 
-createForms(
-  title,
-  description,
-  formatedTracks || []
-).catch(console.error);
+  for (const userId of getUserIds(playlist.tracks.items)) {
+    const user = await getUser(userId).catch(console.error);
+    if (user) users[userId] = user.display_name;
+  }
+
+  const title = `${playlist.name}アワード`;
+  const description = "レギュレーション\n - 1位から10位まで10曲投票する。\n - 同じ曲に複数回投票はできない。\n - 各順位ごとに点数を設定し、その合計点でランキングを作成する。\n - 自分が追加した曲には投票できない。";
+
+  await createForms(
+    title,
+    description,
+    formatTracks(playlist.tracks.items, users),
+  );
+}
+
+if (process.env.NODE_ENV !== "test") {
+  main().catch(console.error);
+}
 

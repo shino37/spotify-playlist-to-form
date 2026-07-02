@@ -23,10 +23,11 @@ function requiredEnv(name: string): string {
   return v;
 }
 
-const credentialsPath = requiredEnv("CREDENTIALS_PATH");
 const votes = 10;
 
 export async function createForms(title: string, description: string, tracks: formatedTrack[]) {
+  const credentialsPath = requiredEnv("CREDENTIALS_PATH");
+
   // 1回目実行時：ブラウザが開いて Google ログイン→許可
   const auth = await authenticate({
     keyfilePath: credentialsPath,
