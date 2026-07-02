@@ -35,7 +35,7 @@ function requiredEnv(name: string): string {
 
 const playlistId = requiredEnv("PLAYLIST_ID");
 
-const playlist: Playlist = await getPlaylist.getPlaylist(playlistId).catch(console.error); 
+const playlist: Playlist = await getPlaylist.getPlaylist(playlistId);
 const userIds = Array.from(
   new Set(
     playlist?.tracks?.items

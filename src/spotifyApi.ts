@@ -76,9 +76,43 @@ async function spotifyGet<T>(url: string): Promise<T> {
 }
 
 // プレイリストの曲一覧を取得
-export async function getPlaylist(playlistId: string){
-  const url = `https://api.spotify.com/v1/playlists/${playlistId}?fields=name%2C+tracks+.items%28added_by.id%2C+track.name%2C+track.artists.name%29`;
-  return spotifyGet<any>(url);
+type PlaylistItem = {
+  added_by: { id: string };
+  track: {
+    name: string;
+    artists: { name: string }[];
+  };
+};
+
+type PlaylistItemsPage = {
+  items: PlaylistItem[];
+  next: string | null;
+};
+
+export async function getPlaylist(playlistId: string) {
+  const encodedPlaylistId = encodeURIComponent(playlistId);
+  const playlist = await spotifyGet<{ name: string }>(
+    `https://api.spotify.com/v1/playlists/${encodedPlaylistId}?fields=name`,
+  );
+
+  const params = new URLSearchParams({
+    fields: "items(added_by.id,track.name,track.artists.name),next",
+    limit: "100",
+  });
+  let nextUrl: string | null =
+    `https://api.spotify.com/v1/playlists/${encodedPlaylistId}/tracks?${params}`;
+  const items: PlaylistItem[] = [];
+
+  while (nextUrl) {
+    const page: PlaylistItemsPage = await spotifyGet<PlaylistItemsPage>(nextUrl);
+    items.push(...page.items);
+    nextUrl = page.next;
+  }
+
+  return {
+    ...playlist,
+    tracks: { items },
+  };
 }
 
 // ユーザー情報を取得
