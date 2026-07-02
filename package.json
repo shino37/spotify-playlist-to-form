@@ -7,11 +7,16 @@
   "type": "module",
   "main": "main.js",
   "scripts": {
+    "lint": "eslint .",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/node": "^25.0.3",
-    "typescript": "^5.9.3"
+    "eslint": "^10.6.0",
+    "globals": "^17.7.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.62.1"
   },
   "dependencies": {
     "@google-cloud/local-auth": "^3.0.1",
