@@ -118,5 +118,5 @@ export async function getPlaylist(playlistId: string) {
 // ユーザー情報を取得
 export async function getUser(userId: string){
   const url = `https://api.spotify.com/v1/users/${userId}`;
-  return spotifyGet<any>(url);
+  return spotifyGet<{ display_name: string }>(url);
 }

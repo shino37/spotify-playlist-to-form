@@ -1,4 +1,4 @@
-import getPlaylist = require("./spotifyApi.js");
+import { getPlaylist, getUser } from "./spotifyApi.js";
 import { createForms } from "./formsApi.js";
 
 type Track = {
@@ -35,7 +35,7 @@ function requiredEnv(name: string): string {
 
 const playlistId = requiredEnv("PLAYLIST_ID");
 
-const playlist: Playlist = await getPlaylist.getPlaylist(playlistId);
+const playlist: Playlist = await getPlaylist(playlistId);
 const userIds = Array.from(
   new Set(
     playlist?.tracks?.items
@@ -45,7 +45,7 @@ const userIds = Array.from(
 ); 
 const users: Record<string, string> = {};
 for (const userId of userIds) {
-  const user = await getPlaylist.getUser(userId).catch(console.error);
+  const user = await getUser(userId).catch(console.error);
   if (user) users[userId] = user.display_name;
 }
 

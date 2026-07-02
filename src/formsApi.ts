@@ -9,6 +9,10 @@ type formatedTrack = {
   addedBy: string | undefined;
 }
 
+type FormResponse = {
+  formId: string;
+};
+
 const SCOPES = [
   "https://www.googleapis.com/auth/forms.body", // フォーム作成・編集
 ];
@@ -30,7 +34,7 @@ export async function createForms(title: string, description: string, tracks: fo
   });
 
   try {
-    const createRes = await auth.request({
+    const createRes = await auth.request<FormResponse>({
       url: 'https://forms.googleapis.com/v1/forms',
       method: 'POST',
       data: {
@@ -40,8 +44,8 @@ export async function createForms(title: string, description: string, tracks: fo
       }
     });
 
-    const updateInfoRes = await auth.request({
-      url: `https://forms.googleapis.com/v1/forms/${(createRes.data as any).formId}:batchUpdate`,
+    await auth.request({
+      url: `https://forms.googleapis.com/v1/forms/${createRes.data.formId}:batchUpdate`,
       method: 'POST',
       data: {
         requests: [
@@ -58,8 +62,8 @@ export async function createForms(title: string, description: string, tracks: fo
     });
 
     for (let i = 0; i < votes; i++) {
-      const updateItemRes = await auth.request({
-        url: `https://forms.googleapis.com/v1/forms/${(createRes.data as any).formId}:batchUpdate`,
+      await auth.request({
+        url: `https://forms.googleapis.com/v1/forms/${createRes.data.formId}:batchUpdate`,
         method: 'POST',
         data: {
           requests: [
@@ -90,7 +94,11 @@ export async function createForms(title: string, description: string, tracks: fo
     }
 
     console.log("create forms is successful");
-  } catch (e: any) {
-    console.error(JSON.stringify(e.response?.data, null, 2));
+  } catch (error: unknown) {
+    const data =
+      typeof error === "object" && error !== null && "response" in error
+        ? (error as { response?: { data?: unknown } }).response?.data
+        : error;
+    console.error(JSON.stringify(data, null, 2));
   }
 }
